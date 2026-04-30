@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Legacy of Allaryn - Character Builder</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@400;700&display=swap');
+
+        :root {
+            --bg-color: #0d0a0f;
+            --panel-bg: rgba(30, 20, 30, 0.8);
+            --gold: #d4af37;
+            --gold-dim: #8b7322;
+            --crimson: #7a1219;
+            --text-light: #e0d8c8;
+            --border-dim: #3a2a3a;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #261625 0%, var(--bg-color) 100%);
+            color: var(--text-light);
+            font-family: 'Cormorant Garamond', serif;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Cinzel', serif;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+        }
+
+        .header h1 {
+            color: var(--gold);
+            font-size: 2.5em;
+            margin: 0 0 10px 0;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+        }
+
+        /* TAB NAVIGATION CSS */
+        .tab-nav {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--crimson);
+            padding-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: rgba(0,0,0,0.5);
+            color: var(--gold-dim);
+            border: 1px solid var(--gold-dim);
+            padding: 10px 25px;
+            font-family: 'Cinzel', serif;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn:hover {
+            color: var(--gold);
+            border-color: var(--gold);
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        .tab-btn.active {
+            background: var(--crimson);
+            color: var(--gold);
+            border-color: var(--gold);
+            box-shadow: 0 0 10px rgba(122, 18, 25, 0.8);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* LORE & MAP SECTION CSS */
+        .lore-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-dim);
+            border-radius: 8px;
+            padding: 40px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+            font-size: 1.2em;
+            line-height: 1.6;
+        }
+
+        .lore-container h3 {
+            color: var(--crimson);
+            border-bottom: 1px solid var(--border-dim);
+            padding-bottom: 10px;
+            margin-top: 40px;
+            text-align: left;
+            font-size: 1.5em;
+        }
+
+        .lore-container h4 {
+            color: var(--gold);
+            text-align: left;
+            font-size: 1.2em;
+            margin-bottom: 5px;
+        }
+
+        .lore-container p {
+            margin-bottom: 20px;
+        }
+
+        .lore-container ul {
+            margin-bottom: 20px;
+        }
+
+        .lore-container li {
+            margin-bottom: 10px;
+        }
+
+        .lore-container strong {
+            color: var(--gold);
+            font-family: 'Cinzel', serif;
+        }
+
+        /* INTERACTIVE MAP CSS */
+        .map-wrapper {
+            width: 100%;
+            height: 600px;
+            overflow: hidden;
+            border: 2px solid var(--gold-dim);
+            border-radius: 8px;
+            position: relative;
+            cursor: grab;
+            background: #111;
+            margin-top: 20px;
+        }
+
+        .map-wrapper:active {
+            cursor: grabbing;
+        }
+
+        #allaryn-map {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transform-origin: 0 0;
+            pointer-events: none;
+        }
+        
+        .map-controls {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .map-reset-btn {
+            background: rgba(0,0,0,0.5);
+            color: var(--gold);
+            border: 1px solid var(--gold-dim);
+            padding: 8px 20px;
+            font-family: 'Cinzel', serif;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .map-reset-btn:hover {
+            background: rgba(212, 175, 55, 0.2);
+            border-color: var(--gold);
+        }
+
+        /* BUILDER SECTION CSS */
+        .points-tracker {
+            position: sticky;
+            top: 10px;
+            background: var(--crimson);
+            color: var(--gold);
+            padding: 15px 30px;
+            display: inline-block;
+            border: 2px solid var(--gold);
+            border-radius: 5px;
+            font-family: 'Cinzel', serif;
+            font-size: 1.5em;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.8);
+            z-index: 100;
+            margin-bottom: 20px;
+        }
+
+        .tracker-container {
+            text-align: center;
+        }
+
+        .form-section {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .input-group label {
+            font-family: 'Cinzel', serif;
+            color: var(--gold);
+            margin-bottom: 5px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .input-group input {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid var(--gold-dim);
+            color: var(--text-light);
+            padding: 10px 15px;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.2em;
+            border-radius: 4px;
+            width: 250px;
+            text-align: center;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 8px rgba(212, 175, 55, 0.4);
+        }
+
+        .tree-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .branch {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-dim);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+            transition: background-color 0.3s ease;
+        }
+
+        .branch h3 {
+            color: var(--crimson);
+            border-bottom: 1px solid var(--border-dim);
+            padding-bottom: 10px;
+            margin-top: 0;
+            font-size: 1.2em;
+        }
+
+        .branch-desc {
+            font-style: italic;
+            color: var(--gold-dim);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .tier {
+            background: rgba(0,0,0,0.4);
+            border: 1px solid var(--border-dim);
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .tier:hover {
+            border-color: var(--gold-dim);
+            background: rgba(212, 175, 55, 0.05);
+        }
+
+        .tier.active {
+            border-color: var(--gold);
+            background: rgba(122, 18, 25, 0.3);
+            box-shadow: 0 0 10px rgba(122, 18, 25, 0.5);
+        }
+
+        .tier-cost {
+            font-family: 'Cinzel', serif;
+            color: var(--gold);
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-right: 15px;
+            min-width: 30px;
+        }
+
+        .tier-desc strong {
+            color: var(--gold);
+            display: block;
+            font-family: 'Cinzel', serif;
+            font-size: 0.9em;
+            margin-bottom: 4px;
+        }
+
+        .tier-desc {
+            font-size: 1.1em;
+            line-height: 1.3;
+        }
+
+        .submit-section {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .submit-btn {
+            background: var(--crimson);
+            color: var(--gold);
+            border: 2px solid var(--gold);
+            padding: 15px 40px;
+            font-family: 'Cinzel', serif;
+            font-size: 1.5em;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .submit-btn:hover {
+            background: #9a1a23;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.6);
+        }
+
+        .submit-btn:disabled {
+            background: #333;
+            border-color: #555;
+            color: #777;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            font-style: italic;
+            color: var(--gold-dim);
+            font-size: 1.2em;
+        }
+
+        /* MODAL CSS */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: var(--bg-color);
+            border: 2px solid var(--crimson);
+            padding: 40px;
+            border-radius: 8px;
+            max-width: 800px;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(122, 18, 25, 0.8);
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .modal-content p {
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            color: var(--text-light);
+        }
+
+        .modal-btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .btn-decline, .btn-accept {
+            padding: 10px 30px;
+            font-family: 'Cinzel', serif;
+            font-size: 1.2em;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn-decline {
+            background: rgba(0,0,0,0.5);
+            color: #888;
+            border: 1px solid #555;
+        }
+
+        .btn-decline:hover {
+            color: var(--text-light);
+            border-color: var(--text-light);
+        }
+
+        .btn-accept {
+            background: var(--crimson);
+            color: var(--gold);
+            border: 1px solid var(--gold);
+            font-weight: bold;
+            box-shadow: 0 0 10px rgba(122, 18, 25, 0.5);
+        }
+
+        .btn-accept:hover {
+            background: #9a1a23;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.6);
+        }
+
+        #modal-step-2 {
+            display: none;
+        }
+
+        .scar-instructions {
+            color: var(--gold);
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 25px;
+            border-bottom: 1px solid var(--border-dim);
+            padding-bottom: 10px;
+        }
+
+        .scar-tier {
+            text-align: left;
+        }
+
+        /* DAYLIGHT SUMMARY SCREEN CSS */
+        #summary-screen {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://i.ibb.co/21jWVdbT/Gemini-Generated-Image-nizfoqnizfoqnizf.png') center center/cover no-repeat fixed;
+            z-index: 2000;
+            overflow-y: auto;
+            padding: 40px 20px;
+            opacity: 0;
+            transition: opacity 3s ease-in-out;
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        #summary-screen.visible {
+            opacity: 1;
+        }
+
+        .summary-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(253, 251, 247, 0.95);
+            border: 2px solid #8b7322;
+            border-radius: 8px;
+            padding: 40px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+        }
+
+        .summary-container h2 {
+            font-family: 'Cinzel', serif;
+            color: #7a1219;
+            text-align: center;
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            border-bottom: 2px solid #8b7322;
+            padding-bottom: 15px;
+        }
+
+        .summary-warning {
+            text-align: center;
+            font-style: italic;
+            color: #7a1219;
+            font-weight: bold;
+            margin-bottom: 30px;
+            font-size: 1.3em;
+            background: rgba(122, 18, 25, 0.1);
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid rgba(122, 18, 25, 0.3);
+        }
+
+        .summary-header-info {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #8b7322;
+            padding-bottom: 20px;
+            margin-bottom: 10px;
+            color: #2c1e16;
+        }
+
+        .summary-header-info strong {
+            color: #7a1219;
+            font-family: 'Cinzel', serif;
+        }
+
+        .summary-branch-title {
+            font-family: 'Cinzel', serif;
+            color: #7a1219;
+            font-size: 1.5em;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            border-bottom: 1px dashed rgba(139, 115, 34, 0.4);
+            padding-bottom: 5px;
+        }
+
+        .summary-selection {
+            margin-bottom: 20px;
+            padding-left: 15px;
+            border-left: 3px solid #8b7322;
+        }
+
+        .summary-sel-title {
+            font-weight: bold;
+            color: #2c1e16;
+            font-size: 1.3em;
+        }
+
+        .summary-cost {
+            color: #7a1219;
+            font-size: 0.9em;
+            margin-left: 10px;
+            font-family: 'Cinzel', serif;
+        }
+
+        .summary-sel-desc {
+            font-size: 1.15em;
+            color: #4a3b32;
+            margin-top: 5px;
+            line-height: 1.4;
+        }
+
+        /* --- NEW: PRINT STYLESHEET TO FIX CUT-OFF PAGES --- */
+        @media print {
+            body {
+                background: none !important;
+                color: black !important;
+            }
+            /* Hide the main website elements */
+            #tab-builder, #tab-lore, #tab-map, .header, .tab-nav, .footer, #scar-overlay {
+                display: none !important;
+            }
+            /* Change summary from fixed overlay to standard flow */
+            #summary-screen {
+                position: static !important;
+                display: block !important;
+                opacity: 1 !important;
+                height: auto !important;
+                overflow: visible !important;
+                background: none !important; /* Removes heavy background for printing */
+                padding: 0 !important;
+            }
+            .summary-container {
+                box-shadow: none !important;
+                border: none !important;
+                background: transparent !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+            }
+            .summary-warning {
+                display: none !important; /* Hide the warning since they are already printing it! */
+            }
+            /* Prevent items from being cut in half across pages */
+            .summary-selection, .summary-header-info {
+                page-break-inside: avoid;
+            }
+            .summary-branch-title {
+                page-break-after: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>The Legacy of Allaryn</h1>
+        <p>Distribute your 40 years of service. You have <span style="color:var(--gold); font-weight:bold;">9 Points</span>.</p>
+    </div>
+
+    <div class="tab-nav">
+        <button id="btn-builder" class="tab-btn active" onclick="switchTab('builder')">Legacy Builder</button>
+        <button id="btn-lore" class="tab-btn" onclick="switchTab('lore')">Context & Definitions</button>
+        <button id="btn-map" class="tab-btn" onclick="switchTab('map')">Map of Allaryn</button>
+    </div>
+
+    <div id="tab-map" class="tab-content">
+        <div class="lore-container" style="text-align: center; max-width: 1200px;">
+            <h2 style="color: var(--gold);">The Map of Allaryn</h2>
+            <p style="font-style: italic; color: var(--gold-dim);">Scroll to zoom in and out. Click and drag to pan across the realm.</p>
+            
+            <div class="map-wrapper" id="map-wrapper">
+                <img src="https://i.ibb.co/237YsCD1/Map-of-Allaryn.png" id="allaryn-map" alt="Map of Allaryn">
+            </div>
+            
+            <div class="map-controls">
+                <button class="map-reset-btn" onclick="resetMap()">Reset Map View</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-lore" class="tab-content">
+        <div class="lore-container">
+            <h2 style="color: var(--gold); text-align: center;">The Archives of the Union</h2>
+            <p style="text-align: center; font-style: italic;">"A kingdom is won by the souls that are lost."</p>
+            
+            <h3>The Regions of Allaryn</h3>
+            <p>The united nation of Allaryn was forged in blood. Prior to the Union, the western provinces suffered a brutal 15-year war against the invading forces of Tiber.</p>
+            <ul>
+                <li><strong>Oplana:</strong> The ancestral homeland of King Roake. Once a proud, culturally rich province, it fell during the devastating Siege of Oplana. It remains the heart of traditionalist ideals.</li>
+                <li><strong>Applington, Sheustein, & Steaton:</strong> The scrappy survivor provinces. When Oplana fell, the resistance in Steaton took over and birthed brutal guerrilla tactics, successfully cutting off Tiber’s supply chains and turning the tide of the war. They view the current peace as something bought with their blood. Sheustein, with access to Savamis Bay, the lucrative Apex Trade Route. Providing treasure and logistical support to Steaton and Oplana. Finally Applington, with access to the gorge route and the Western Timberland, was crucial to the wars upkeep, staving off attrition.</li>
+                <li><strong>The Western Timberland:</strong> A vital geographic and economic resource, deeply tied to the wealth and rebuilding efforts of the post-war era.</li>
+            </ul>
+
+            <h3>Tiber & "The Great After"</h3>
+            <p>The eastern land of Tiber, the former enemy, is now the other half of the Allaryn Union. Tiberian culture values physical stoicism, beauty, and strict religious dogma.</p>
+            <ul>
+                <li><strong>The Great After:</strong> The national belief system of Tiber. Unlike traditional Oplanans (who traditionally worship Oghma and believe in a tranquil forest afterlife), Tiberians believe death is a transition to judgment. Those who fail are reincarnated to try again.</li>
+                <li><strong>Gabish Armon (The Crystal Palace):</strong> Those who pass Tiberian judgment are deemed perfect and given eternal refuge in a world of pure crystal. Tiberian doctrine dictates that one must be Tiberian—or married and converted to the faith—to even be considered for this eternal bliss.</li>
+            </ul>
+
+            <h3>The Union of Allaryn</h3>
+            <p>The geopolitical miracle that ended the war. Twenty-five years ago, Roake of Oplana (the Warrior Poet) entered into a holy matrimony with Queen Bellona of Tiber. The marriage merged the warring lands into the unified Kingdom of Allaryn. It traded the lives of young men and women in the trenches for a quarter-century of unprecedented economic prosperity and peace.</p>
+
+            <h3>The Seats of Power</h3>
+            <ul>
+                <li><strong>Cladborough Fortress:</strong> The capital's citadel and the seat of the Royal Family. It overlooks Franning Bay. While it is the center of the nation's prosperity, it has increasingly become a gilded cage where traditional Oplanan ways clash quietly with the Queen's Tiberian influences.</li>
+                <li><strong>The Obsidian Quill:</strong> The nation's ruthless Intelligence and Stability Bureau. Functioning as a shadow agency, they are dedicated to the continuity of the government. They scrub secrets, monitor dissidents, and ensure the "peace" is maintained at all costs.</li>
+            </ul>
+
+        </div>
+    </div>
+
+    <div id="tab-builder" class="tab-content active">
+        
+        <div class="tracker-container">
+            <div class="points-tracker">Points Remaining: <span id="pt-count">9</span></div>
+        </div>
+
+        <div class="form-section">
+            <div class="input-group">
+                <label for="playerName">Player Name</label>
+                <input type="text" id="playerName" placeholder="e.g. Seth" required>
+            </div>
+            <div class="input-group">
+                <label for="charName">Character Name</label>
+                <input type="text" id="charName" placeholder="e.g. Lord Farquad" required>
+            </div>
+            <div class="input-group">
+                <label for="charOrigin">Origin / Home</label>
+                <input type="text" id="charOrigin" placeholder="e.g. Oplana" required>
+            </div>
+        </div>
+
+        <div class="tree-container" id="tree">
+            <div class="branch" data-branch="1">
+                <h3>🏛️ The Throne’s Influence</h3>
+                <div class="branch-desc">Define your rank within the Union established by Roake and Queen Bellona.</div>
+                <div class="tier" data-cost="1"><span class="tier-cost">[1]</span><span class="tier-desc"><strong>Landed Knight</strong> Ownership of a small estate in Allaryn (Oplana, Sheustein, or Steaton).</span></div>
+                <div class="tier" data-cost="2"><span class="tier-cost">[2]</span><span class="tier-desc"><strong>The Lord</strong> Voting rights in the provincial council and a significant estate with lordship.</span></div>
+                <div class="tier" data-cost="3"><span class="tier-cost">[3]</span><span class="tier-desc"><strong>Royal Councilman</strong> A formal seat on the King’s Council with access to Cladborough Fortress.</span></div>
+                <div class="tier" data-cost="4"><span class="tier-cost">[4]</span><span class="tier-desc"><strong>Provincial Governor</strong> Administrative control over key commercial, industrial, entertainment, agricultural, or wartime industry regions.</span></div>
+                <div class="tier" data-cost="5"><span class="tier-cost">[5]</span><span class="tier-desc"><strong>The King's Hand</strong> The Late King’s right hand, power to speak with the direct authority of Queen Bellona.</span></div>
+            </div>
+
+            <div class="branch" data-branch="2">
+                <h3>⚔️ The Armoury of Allaryn</h3>
+                <div class="branch-desc">Claim the spoils of war. <strong>(Max 1 Selection)</strong></div>
+                <div class="tier" data-cost="1"><span class="tier-cost">[1]</span><span class="tier-desc"><strong>Decorated Veteran</strong> Possession of two Uncommon Magic Items.</span></div>
+                <div class="tier" data-cost="2"><span class="tier-cost">[2]</span><span class="tier-desc"><strong>Officer’s Prize</strong> One Rare Magic Item claimed during the Siege of Oplana.</span></div>
+                <div class="tier" data-cost="3"><span class="tier-cost">[3]</span><span class="tier-desc"><strong>Treasury Warden</strong> One Very Rare Magic Item from the early resistance years.</span></div>
+                <div class="tier" data-cost="4"><span class="tier-cost">[4]</span><span class="tier-desc"><strong>Relic Seeker</strong> Two Uncommon + Two Rare Magic Items. From your glory days.</span></div>
+                <div class="tier" data-cost="5"><span class="tier-cost">[5]</span><span class="tier-desc"><strong>Custodian of the Iron Lyre</strong> Gift from the King. A signature artifact from the King’s personal armoury.</span></div>
+            </div>
+
+            <div class="branch" data-branch="3">
+                <h3>👁️ The Unspoken Bond</h3>
+                <div class="branch-desc">Knowledge is the only currency that matters in a nation adrift.</div>
+                <div class="tier" data-cost="1"><span class="tier-cost">[1]</span><span class="tier-desc"><strong>Local Ears</strong> Somewhat reliable contact/spy NPC of significant association.</span></div>
+                <div class="tier" data-cost="2"><span class="tier-cost">[2]</span><span class="tier-desc"><strong>Court Confidant</strong> A reliable planted spy/contact within Cladborough Fortress.</span></div>
+                <div class="tier" data-cost="3"><span class="tier-cost">[3]</span><span class="tier-desc"><strong>Quill Informant</strong> A mole within the Obsidian Quill intelligence bureau.</span></div>
+                <div class="tier" data-cost="4"><span class="tier-cost">[4]</span><span class="tier-desc"><strong>Witness to the Trade</strong> Evidence of high society’s illegal activities within Allaryn.</span></div>
+                <div class="tier" data-cost="5"><span class="tier-cost">[5]</span><span class="tier-desc"><strong>The King's Shadow</strong> Personal confidant of the King and the royal family. Deeper knowledge of the goings on within the fortress.</span></div>
+            </div>
+
+            <div class="branch" data-branch="4">
+                <h3>💰 The Gilded Hand</h3>
+                <div class="branch-desc">Control the trade routes from Port Damali to the Apex Trade Route.</div>
+                <div class="tier" data-cost="1"><span class="tier-cost">[1]</span><span class="tier-desc"><strong>Comfortable</strong> 2,000 gp and a royal stipend for a stable life.</span></div>
+                <div class="tier" data-cost="2"><span class="tier-cost">[2]</span><span class="tier-desc"><strong>Merchant-Factor</strong> 5,000 gp and guild membership in the coastal cities.</span></div>
+                <div class="tier" data-cost="3"><span class="tier-cost">[3]</span><span class="tier-desc"><strong>Magnate</strong> 10,000 gp and ownership of a trade fleet in the Carnheim Channel.</span></div>
+                <div class="tier" data-cost="4"><span class="tier-cost">[4]</span><span class="tier-desc"><strong>Chancellor of Coin</strong> 25,000 gp and resource rights on Western Timberland.</span></div>
+                <div class="tier" data-cost="5"><span class="tier-cost">[5]</span><span class="tier-desc"><strong>The Bank of Allaryn</strong> 50,000 gp Allaryn Treasurer & Merchant Guild Council.</span></div>
+            </div>
+
+            <div class="branch" data-branch="5">
+                <h3>🛡️ The Shield Wall</h3>
+                <div class="branch-desc">Leadership forged in the mud of the trenches.</div>
+                <div class="tier" data-cost="1"><span class="tier-cost">[1]</span><span class="tier-desc"><strong>Loyal Aide</strong> A dedicated level 3 NPC (squire, page, or scribe).</span></div>
+                <div class="tier" data-cost="2"><span class="tier-cost">[2]</span><span class="tier-desc"><strong>Veteran Squad</strong> 4 loyal guards who survived the Oplana guerrilla cells.</span></div>
+                <div class="tier" data-cost="3"><span class="tier-cost">[3]</span><span class="tier-desc"><strong>Mercenary Captain</strong> Command of 20 loyal soldiers currently at the capital.</span></div>
+                <div class="tier" data-cost="4"><span class="tier-cost">[4]</span><span class="tier-desc"><strong>Royal Guard Commander</strong> Direct command of an elite unit within Cladborough Fortress.</span></div>
+                <div class="tier" data-cost="5"><span class="tier-cost">[5]</span><span class="tier-desc"><strong>The King’s Hidden Spear</strong> A personal "black-ops" team of 5 level 5 NPCs.</span></div>
+            </div>
+
+            <div class="branch" data-branch="6">
+                <h3>🕊️ Divine Spirit</h3>
+                <div class="branch-desc">Your standing among the faithful and your grasp of the divine mysteries of Allaryn.</div>
+                <div class="tier" data-cost="1" id="faithful"><span class="tier-cost">[1]</span><span class="tier-desc"><strong>The Faithful</strong> Sanctuary within any temple of your chosen deity across Allaryn, and basic access to their local clergy.</span></div>
+                <div class="tier" data-cost="2"><span class="tier-cost">[2]</span><span class="tier-desc"><strong>Scholar of the Crypt</strong> Knowledge of the secret rites and hidden passages throughout Allaryn’s royal and religious crypts.</span></div>
+                <div class="tier" data-cost="3" id="tiberian-zealot"><span class="tier-cost">[3]</span><span class="tier-desc"><strong>Tiberian Zealot</strong> High standing within the "Grand After" religious circles of the Queen; Tiberian priests treat you as an honored superior.</span></div>
+                <div class="tier" data-cost="4" id="voice-of-oghma"><span class="tier-cost">[4]</span><span class="tier-desc"><strong>Voice of Oghma</strong> Deeply respected by the traditionalist clerics; you have advantage on religious persuasion and unrestricted access to restricted holy archives.</span></div>
+                <div class="tier" data-cost="5" id="divine-authority"><span class="tier-cost">[5]</span><span class="tier-desc"><strong>Divine Authority</strong> Spiritual leader of a specific God’s religion or creed; able to rally the masses, command lesser clerics, and declare religious law for followers of this belief.</span></div>
+            </div>
+
+            <div class="branch" data-branch="7">
+                <h3>🎭 Fame & Prestige</h3>
+                <div class="branch-desc">Your social legacy, fame, and influence over the hearts and minds of the people.</div>
+                <div class="tier" data-cost="1"><span class="tier-cost">[1]</span><span class="tier-desc"><strong>Local Celebrity</strong> A popular performer, writer, or artisan of your art of choice, recognized in most taverns and town squares.</span></div>
+                <div class="tier" data-cost="2"><span class="tier-cost">[2]</span><span class="tier-desc"><strong>Voice of the Trenches</strong> Deep respect among the common folk and veterans; you can easily secure safe, hidden lodging and basic supplies anywhere in the western provinces.</span></div>
+                <div class="tier" data-cost="3"><span class="tier-cost">[3]</span><span class="tier-desc"><strong>High Society Fixture</strong> Your presence is demanded at the finest galas. You have absolute access to the nobility's rumor mill and are immune to minor social faux pas.</span></div>
+                <div class="tier" data-cost="4" id="hero-of-oplana"><span class="tier-cost">[4]</span><span class="tier-desc"><strong>Hero of Oplana</strong> Beloved Hero status among the traditionalists of the western provinces; your name alone can bypass guards and open locked doors in Oplana, Sheustein, and Steaton.</span></div>
+                <div class="tier" data-cost="5"><span class="tier-cost">[5]</span><span class="tier-desc"><strong>The Living Legend</strong> Your name is spoken in the same breath as the Warrior Poet. You have absolute cultural immunity; commoners will hide you, and nobles fear the political backlash of moving against you.</span></div>
+            </div>
+
+            <div class="branch" data-branch="8">
+                <h3>🫀 Conditioning & Genetics</h3>
+                <div class="branch-desc">The physical and mental tolls—and triumphs—of 40 years of warfare and mastery.</div>
+                <div class="tier" data-cost="1"><span class="tier-cost">[1]</span><span class="tier-desc"><strong>Veteran’s Resilience</strong> Gain +1 to any Ability Score of your choice (Max 24) OR gain two Skill/Tool Proficiencies of your choice.</span></div>
+                <div class="tier" data-cost="2"><span class="tier-cost">[2]</span><span class="tier-desc"><strong>Battle-Hardened</strong> Gain one Extra Feat of your choice, plus 2 of your class hit die to your maximum HP.</span></div>
+                <div class="tier" data-cost="3"><span class="tier-cost">[3]</span><span class="tier-desc"><strong>Touched by Fate</strong> Gain 1 Supernatural Gift or Heroic Boon (Requires DM Approval).</span></div>
+                <div class="tier" data-cost="4"><span class="tier-cost">[4]</span><span class="tier-desc"><strong>Cross-Trained</strong> Gain any one class feature from any class that is Level 3 or lower (e.g., Action Surge, Cunning Action, Divine Smite).</span></div>
+                <div class="tier" data-cost="5"><span class="tier-cost">[5]</span><span class="tier-desc"><strong>Apex Survivor</strong> Gain any one class feature from any class that is Level 9 or lower (e.g., Brutal Critical, Indomitable, Evasion, Aura of Protection).</span></div>
+            </div>
+        </div>
+
+        <div class="submit-section">
+            <button id="submitBtn" class="submit-btn">Commit to the Watch</button>
+        </div>
+    </div> 
+    
+    <div class="footer">
+        "Do not let the rot endorse the tales I sold." — Roake of Oplana
+    </div>
+
+    <div id="scar-overlay" class="modal-overlay">
+        <div id="modal-step-1" class="modal-content">
+            <h2>The Shadows of Allaryn Offer a Bargain...</h2>
+            <p>Will you voluntarily bear the true Scars of the Union in exchange for greater power?</p>
+            <div class="modal-btn-group">
+                <button class="btn-decline" onclick="declineOffer()">Decline</button>
+                <button class="btn-accept" onclick="listenOffer()">Listen to the Offer</button>
+            </div>
+        </div>
+
+        <div id="modal-step-2" class="modal-content">
+            <h2>The Toll of the Union</h2>
+            <p class="scar-instructions">Select exactly 1 Scar for +1 Point, or 2 Scars for +3 Points. (Max 2 Selections)</p>
+            
+            <div id="dynamic-scars" style="display:flex; flex-direction:column; gap:10px;"></div>
+            
+            <div class="modal-btn-group">
+                <button class="btn-accept" onclick="acceptBurden()">Accept the Burden</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="summary-screen">
+        <div class="summary-container">
+            <h2>The Dawn of a New Legacy</h2>
+            <p class="summary-warning">⚠️ The raven has flown, but the ink here will soon fade. Please print, screenshot, or write down your choices below, as this page will not save your progress once closed! ⚠️</p>
+            
+            <div id="summary-content">
+                </div>
+            
+            <div style="text-align: center; margin-top: 50px; font-style: italic; font-size: 1.4em; color: #4a3b32; font-family: 'Cinzel', serif;">
+                "Welcome to the Union."
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // TAB SWITCHING LOGIC
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById('btn-' + tabId).classList.add('active');
+            document.getElementById('tab-' + tabId).classList.add('active');
+        }
+
+        // MAP INTERACTION LOGIC
+        const mapImg = document.getElementById('allaryn-map');
+        const mapWrapper = document.getElementById('map-wrapper');
+        let scale = 1;
+        let panning = false;
+        let pointX = 0;
+        let pointY = 0;
+        let startX = 0;
+        let startY = 0;
+
+        function setTransform() {
+            mapImg.style.transform = `translate(${pointX}px, ${pointY}px) scale(${scale})`;
+        }
+
+        function resetMap() {
+            scale = 1;
+            pointX = 0;
+            pointY = 0;
+            setTransform();
+        }
+
+        mapWrapper.addEventListener('mousedown', function (e) {
+            e.preventDefault();
+            startX = e.clientX - pointX;
+            startY = e.clientY - pointY;
+            panning = true;
+        });
+
+        mapWrapper.addEventListener('mouseup', function (e) {
+            panning = false;
+        });
+
+        mapWrapper.addEventListener('mouseleave', function (e) {
+            panning = false;
+        });
+
+        mapWrapper.addEventListener('mousemove', function (e) {
+            if (!panning) return;
+            pointX = e.clientX - startX;
+            pointY = e.clientY - startY;
+            setTransform();
+        });
+
+        mapWrapper.addEventListener('wheel', function (e) {
+            e.preventDefault();
+            let xs = (e.clientX - pointX) / scale;
+            let ys = (e.clientY - pointY) / scale;
+            let delta = (e.wheelDelta ? e.wheelDelta : -e.deltaY);
+
+            (delta > 0) ? (scale *= 1.2) : (scale /= 1.2);
+            scale = Math.min(Math.max(1, scale), 10);
+
+            if (scale === 1) {
+                pointX = 0;
+                pointY = 0;
+            } else {
+                pointX = e.clientX - xs * scale;
+                pointY = e.clientY - ys * scale;
+            }
+            setTransform();
+        });
+
+        // BUILDER LOGIC
+        let maxPoints = 9; 
+        let hasSeenOffer = false;
+        let finalScarsSelected = [];
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxiCxmuNTUymCYyamcAUUWL-yJCUe5qH__L2k846XrNh5mZTf4BFxO9ssdyRANIU2W1/exec"; 
+
+        document.querySelectorAll('.tree-container .tier').forEach(tier => {
+            if(tier.classList.contains('scar-tier')) return;
+
+            tier.addEventListener('click', function() {
+                const cost = parseInt(this.getAttribute('data-cost'));
+                const isActive = this.classList.contains('active');
+                const parentBranch = this.closest('.branch');
+                const branchNum = parentBranch.getAttribute('data-branch');
+
+                if (isActive) {
+                    this.classList.remove('active');
+                    updateTracker();
+                    return;
+                }
+
+                // MUTUALLY EXCLUSIVE LOGIC 
+                let droppedTiers = []; 
+                const zealot = document.getElementById('tiberian-zealot');
+                const faithful = document.getElementById('faithful');
+                const oghma = document.getElementById('voice-of-oghma');
+                const divineAuth = document.getElementById('divine-authority');
+                const heroOplana = document.getElementById('hero-of-oplana');
+
+                if (this.id === 'tiberian-zealot') {
+                    [faithful, oghma, divineAuth, heroOplana].forEach(t => {
+                        if (t && t.classList.contains('active')) {
+                            t.classList.remove('active');
+                            droppedTiers.push(t);
+                        }
+                    });
+                } else if (['faithful', 'voice-of-oghma', 'divine-authority', 'hero-of-oplana'].includes(this.id)) {
+                    if (zealot && zealot.classList.contains('active')) {
+                        zealot.classList.remove('active');
+                        droppedTiers.push(zealot);
+                    }
+                }
+
+                let globalTotal = 0;
+                document.querySelectorAll('.tree-container .tier.active').forEach(activeTier => {
+                    globalTotal += parseInt(activeTier.getAttribute('data-cost'));
+                });
+
+                let branchTotal = 0;
+                parentBranch.querySelectorAll('.tier.active').forEach(activeTier => {
+                    branchTotal += parseInt(activeTier.getAttribute('data-cost'));
+                });
+
+                if (branchNum === '2') {
+                    let oldCost = 0;
+                    let activeTier = parentBranch.querySelector('.tier.active');
+                    if (activeTier) oldCost = parseInt(activeTier.getAttribute('data-cost'));
+
+                    if (globalTotal - oldCost + cost <= maxPoints) {
+                        if (activeTier) activeTier.classList.remove('active');
+                        this.classList.add('active');
+                    } else {
+                        revertDropsAndFlashError(droppedTiers);
+                        return;
+                    }
+                } 
+                else {
+                    if (branchTotal + cost > 5) {
+                        droppedTiers.forEach(t => t.classList.add('active')); 
+                        parentBranch.style.backgroundColor = 'rgba(122, 18, 25, 0.4)';
+                        setTimeout(() => parentBranch.style.backgroundColor = 'var(--panel-bg)', 300);
+                        return;
+                    }
+
+                    if (globalTotal + cost <= maxPoints) {
+                        this.classList.add('active');
+                    } else {
+                        revertDropsAndFlashError(droppedTiers);
+                        return;
+                    }
+                }
+
+                updateTracker();
+            });
+        });
+
+        function revertDropsAndFlashError(droppedTiers) {
+            droppedTiers.forEach(t => t.classList.add('active'));
+            const counter = document.querySelector('.points-tracker');
+            counter.style.backgroundColor = 'red';
+            setTimeout(() => counter.style.backgroundColor = 'var(--crimson)', 300);
+        }
+
+        function updateTracker() {
+            let totalSpent = 0;
+            document.querySelectorAll('.tree-container .tier.active').forEach(activeTier => {
+                totalSpent += parseInt(activeTier.getAttribute('data-cost'));
+            });
+            let remaining = maxPoints - totalSpent;
+            document.getElementById('pt-count').innerText = remaining;
+        }
+
+        // SCARS LOGIC 
+        const allScars = [
+            {title: "Disfigured", desc: "Your appearance is hauntingly scarred from the war. People are often distracted while speaking to you face-to-face, and high society views your presence with palpable discomfort."},
+            {title: "Maimed Veteran", desc: "Your body bears the catastrophic toll of the trenches. Though you can keep up, stairs, difficult terrain, and prolonged physical exertion are grueling, painful obstacles that leave you exhausted."},
+            {title: "The Crystal Blight", desc: "An experimental Tiberian weapon left a glass-like infection in your veins. The spreading crystal aches with every heartbeat, and magical healing feels agonizingly hot and invasive against your skin."},
+            {title: "Cursed", desc: "A dark, lingering magical affliction ails your soul. Rather than a mechanical penalty, you live with a looming narrative threat or a painful daily reality (determined privately with your DM)."},
+            {title: "Night Terrors", desc: "The horrors of the 15-year war never left you. You are plagued by screaming nightmares. You often wake in a cold sweat, and those who share a camp or inn room with you rarely get a full night's peace."},
+            {title: "Severed Spirit", desc: "The war broke something fundamental within your connection to the world. Animals react aggressively to you, and minor magical phenomena tend to violently flicker or spark in your immediate vicinity."},
+            {title: "Infamous", desc: "A widely known failure or atrocity from your past hangs over your head. You are deeply mistrusted by a specific faction, making diplomacy with them incredibly tense."},
+            {title: "The Pariah", desc: "A terrible mistake cost the lives of those you loved or commanded. You are pitied and ostracized; ordinary citizens know your story and are highly reluctant to associate with or aid you."},
+            {title: "False Hero", desc: "Your reputation is built on a lie. High society loves you, but true veterans know the truth. They treat you with open disgust, and some use your secret as blackmail."},
+            {title: "Rootless", desc: "You are a vagrant with no home or fixed assets. Common folk fear you as a drifter, and high society views you with immense disdain, barring you from places of power and privilege."},
+            {title: "The Dissident", desc: "You are publicly known as an agitator against the Union. Town guards watch you closely, and loyalist citizens refuse to do business with you for fear of drawing the gaze of the Obsidian Quill."},
+            {title: "The Blood Debt", desc: "You owe a staggering, insurmountable debt to a ruthless crime syndicate or a corrupt noble. Collectors and thugs routinely harass you, demanding favors or taking a cut of your coin."},
+            {title: "Damned", desc: "You harbor a dangerous secret so heinous—a crime, a sin, or a supernatural pact. If anyone ever discovers this truth, you will be swiftly hunted. Alternatively, you know you are eternally damned to the Seven Hells."},
+            {title: "Oathbreaker", desc: "You committed a profound betrayal against your faith, your people, or your commander to survive. The guilt is heavy, and those who know your secret hold tremendous leverage over your life."},
+            {title: "The Obsidian Puppet", desc: "The Obsidian Quill holds a magical Geas over you, or holds your family hostage. You are an unwilling sleeper agent; when the shadows give an order, you must obey without hesitation."},
+            {title: "Zombified", desc: "You recently died and were brought back illegally with necromantic magics. If discovered, both your life and your resurrector's life are forfeit. Under Tiberian law, you can never obtain 'The Great After.'"},
+            {title: "Crippling Addiction", desc: "You suffer from a severe vice. Deprivation leaves you visibly shaken, irritable, and desperate. This addiction actively ruins your reputation and drains your resources."},
+            {title: "Unnerving Presence", desc: "There is an inexplicable wrongness about you. A coldness in your eyes or a shadow that moves a second too late. Strangers are inherently distrustful of you from the moment you meet."},
+            {title: "Hunted", desc: "A powerful threat—an assassin, a former ally, or a zealot—tirelessly tracks you. You live in a state of constant paranoia, always seeing signs that they are plotting your swift demise."},
+            {title: "Terminal", desc: "You know your days are severely numbered. The end is looming during the exact timeframe of this narrative. How will your legacy live on? How will you be remembered?"}
+        ];
+
+        let drawnScars = [];
+        let activeScarIndices = [];
+
+        function toggleScar(index) {
+            const el = document.getElementById('scar-opt-' + index);
+            
+            if (activeScarIndices.includes(index)) {
+                activeScarIndices = activeScarIndices.filter(i => i !== index);
+                el.classList.remove('active');
+            } else {
+                if (activeScarIndices.length < 2) {
+                    activeScarIndices.push(index);
+                    el.classList.add('active');
+                } else {
+                    el.style.borderColor = 'red';
+                    setTimeout(() => el.style.borderColor = 'var(--border-dim)', 300);
+                }
+            }
+        }
+
+        function declineOffer() {
+            document.getElementById('scar-overlay').style.display = 'none';
+            hasSeenOffer = true;
+            submitData(); 
+        }
+
+        function listenOffer() {
+            document.getElementById('modal-step-1').style.display = 'none';
+            document.getElementById('modal-step-2').style.display = 'block';
+            
+            let shuffled = [...allScars].sort(() => 0.5 - Math.random());
+            drawnScars = shuffled.slice(0, 4);
+            activeScarIndices = [];
+
+            let htmlString = "";
+            drawnScars.forEach((scar, index) => {
+                htmlString += `
+                    <div class="tier scar-tier" id="scar-opt-${index}" onclick="toggleScar(${index})">
+                        <span class="tier-desc"><strong>${scar.title}</strong> ${scar.desc}</span>
+                    </div>
+                `;
+            });
+            document.getElementById('dynamic-scars').innerHTML = htmlString;
+        }
+
+        function acceptBurden() {
+            let extraPts = 0;
+            finalScarsSelected = [];
+            
+            if (activeScarIndices.length === 1) {
+                extraPts = 1;
+            } else if (activeScarIndices.length === 2) {
+                extraPts = 3;
+            }
+
+            activeScarIndices.forEach(index => {
+                finalScarsSelected.push(drawnScars[index].title);
+            });
+
+            maxPoints += extraPts;
+            updateTracker();
+            
+            document.getElementById('scar-overlay').style.display = 'none';
+            hasSeenOffer = true;
+
+            if (extraPts > 0) {
+                let btn = document.getElementById('submitBtn');
+                btn.innerText = "Seal the Oath";
+                btn.style.boxShadow = "0 0 20px rgba(122, 18, 25, 0.8)";
+            } else {
+                submitData();
+            }
+        }
+
+        // Handle Primary Button Click
+        document.getElementById('submitBtn').addEventListener('click', function() {
+            const pName = document.getElementById('playerName').value.trim();
+            const cName = document.getElementById('charName').value.trim();
+            const cOrigin = document.getElementById('charOrigin').value.trim();
+
+            if (!pName || !cName || !cOrigin) {
+                alert("Please enter your Player Name, Character Name, and Origin before submitting.");
+                return;
+            }
+
+            let totalSpent = 0;
+            document.querySelectorAll('.tree-container .tier.active').forEach(activeTier => {
+                totalSpent += parseInt(activeTier.getAttribute('data-cost'));
+            });
+            let remaining = maxPoints - totalSpent;
+
+            if (remaining > 0) {
+                let proceed = confirm("You still have " + remaining + " unspent point(s) remaining!\n\nClick 'OK' to forfeit these points and seal your oath anyway, or click 'Cancel' to go back and spend them.");
+                if (!proceed) {
+                    return; 
+                }
+            }
+
+            if (!hasSeenOffer) {
+                document.getElementById('scar-overlay').style.display = 'flex';
+                return;
+            }
+
+            submitData();
+        });
+
+        function submitData() {
+            const pName = document.getElementById('playerName').value.trim();
+            const cName = document.getElementById('charName').value.trim();
+            const cOrigin = document.getElementById('charOrigin').value.trim();
+            let btn = document.getElementById('submitBtn');
+
+            let data = {
+                playerName: pName,
+                characterName: cName,
+                origin: cOrigin,
+                branch1: "", branch2: "", branch3: "", 
+                branch4: "", branch5: "", branch6: "",
+                branch7: "", branch8: "",
+                pointsSpent: 0,
+                scars: finalScarsSelected.join(", ") || "None"
+            };
+
+            // Loop to gather data for Google Sheets
+            document.querySelectorAll('.branch').forEach(branch => {
+                let branchNum = branch.getAttribute('data-branch');
+                let selections = [];
+                branch.querySelectorAll('.tier.active').forEach(tier => {
+                    let cost = parseInt(tier.getAttribute('data-cost'));
+                    let title = tier.querySelector('strong').innerText;
+                    data.pointsSpent += cost;
+                    selections.push(title + " [" + cost + "]");
+                });
+                data['branch' + branchNum] = selections.join(", ");
+            });
+
+            btn.innerText = "Sending Raven...";
+            btn.disabled = true;
+
+            fetch(WEB_APP_URL, {
+                method: "POST",
+                mode: 'no-cors',
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            })
+            .then(response => {
+                btn.innerText = "Commitment Sealed";
+                
+                // --- BUILD DYNAMIC SUMMARY HTML WITH DESCRIPTIONS ---
+                let branchesSummaryHTML = "";
+                document.querySelectorAll('.branch').forEach(branch => {
+                    let branchTitle = branch.querySelector('h3').innerText;
+                    let activeTiers = branch.querySelectorAll('.tier.active');
+                    
+                    if (activeTiers.length > 0) {
+                        branchesSummaryHTML += `<div class="summary-branch-title">${branchTitle}</div>`;
+                        activeTiers.forEach(tier => {
+                            let cost = tier.getAttribute('data-cost');
+                            let title = tier.querySelector('strong').innerText;
+                            let fullText = tier.querySelector('.tier-desc').innerText;
+                            let desc = fullText.replace(title, '').trim(); 
+
+                            branchesSummaryHTML += `
+                                <div class="summary-selection">
+                                    <div class="summary-sel-title">${title} <span class="summary-cost">[${cost} PT]</span></div>
+                                    <div class="summary-sel-desc">${desc}</div>
+                                </div>
+                            `;
+                        });
+                    }
+                });
+
+                let scarsSummaryHTML = "";
+                if (activeScarIndices.length > 0) {
+                    scarsSummaryHTML += `<div class="summary-branch-title">🩸 The Toll of the Union</div>`;
+                    activeScarIndices.forEach(index => {
+                        let scar = drawnScars[index];
+                        scarsSummaryHTML += `
+                            <div class="summary-selection">
+                                <div class="summary-sel-title">${scar.title}</div>
+                                <div class="summary-sel-desc">${scar.desc}</div>
+                            </div>
+                        `;
+                    });
+                }
+
+                let finalSummaryHTML = `
+                    <div class="summary-header-info">
+                        <div><strong>Player:</strong> ${data.playerName}</div>
+                        <div><strong>Character:</strong> ${data.characterName}</div>
+                        <div><strong>Origin:</strong> ${data.origin}</div>
+                        <div><strong>Total Points Spent:</strong> ${data.pointsSpent}</div>
+                    </div>
+                    ${branchesSummaryHTML}
+                    ${scarsSummaryHTML}
+                `;
+                
+                document.getElementById('summary-content').innerHTML = finalSummaryHTML;
+                
+                // Trigger the fade-to-light sunrise effect
+                const summaryScreen = document.getElementById('summary-screen');
+                summaryScreen.style.display = 'block';
+                
+                setTimeout(() => {
+                    summaryScreen.classList.add('visible');
+                }, 50);
+
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                alert("There was an issue sending the raven. Check your connection or the URL.");
+                btn.innerText = "Seal the Oath";
+                btn.disabled = false;
+            });
+        }
+    </script>
+</body>
+</html>
